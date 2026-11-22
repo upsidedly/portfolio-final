@@ -5,6 +5,9 @@ import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
 import type { ServerFunctionClient } from "payload";
 import React from "react";
 
+import "~/styles/musing-type.css";
+import { portfolioFont } from "~/styles/portfolio-font";
+
 import { importMap } from "./admin/importMap.js";
 import "./custom.scss";
 
@@ -26,6 +29,7 @@ export default function PayloadLayout({
   return (
     <RootLayout
       config={config}
+      htmlProps={{ className: portfolioFont.variable }}
       importMap={importMap}
       serverFunction={serverFunction}
     >

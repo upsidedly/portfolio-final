@@ -115,7 +115,6 @@
 .collection-edit--posts {
   --musing-quiet: var(--theme-elevation-650);
   --musing-rule: var(--theme-elevation-150);
-  --musing-serif: Charter, "Bitstream Charter", Georgia, serif;
 
   .document-fields__edit {
     padding-block: clamp(1.25rem, 4vw, 3rem) 4rem;
@@ -125,7 +124,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    max-width: 47rem;
+    max-width: var(--musing-reading-width);
     min-width: 0;
     margin-inline: auto;
   }
@@ -138,6 +137,7 @@
 
   .musing-title {
     margin: 1.7rem 0 0.95rem;
+    font-size: medium;
 
     input {
       width: 100%;
@@ -148,8 +148,6 @@
       background: transparent;
       box-shadow: none;
       color: var(--theme-text);
-      font: 600 clamp(2rem, 4vw, 3.25rem) / 1.13 var(--musing-serif);
-      letter-spacing: -0.035em;
     }
 
     input::placeholder {
@@ -192,23 +190,18 @@
       box-shadow: none;
     }
 
-    .editor-container {
-      font-family: var(--musing-serif);
-      font-size: clamp(1.25rem, 1.45vw, 1.5rem);
-      line-height: 1.7;
-    }
-
     :is(
       .LexicalEditorTheme__paragraph,
       .LexicalEditorTheme__listItem,
       .LexicalEditorTheme__quote
     ) {
       font-size: inherit;
+      letter-spacing: inherit;
       line-height: inherit;
     }
 
-    :is(h1, h2, h3, h4, h5, h6) {
-      font-family: var(--musing-serif);
+    .LexicalEditorTheme__paragraph {
+      margin-block: 0;
     }
 
     .rich-text-lexical__wrap .editor-container .ContentEditable__root {
@@ -367,8 +360,22 @@
 }
 
 @media (max-width: 45rem) {
+  .collection-edit--posts .document-fields__edit {
+    padding-inline: 14px;
+  }
+
+  .musing-word-count,
+  .musing-settings > summary,
+  .musing-settings-close {
+    font-size: 14px;
+  }
+
   .musing-settings-fields {
     grid-template-columns: minmax(0, 1fr);
+
+    :is(input, textarea) {
+      font-size: 16px;
+    }
   }
 
   .template-default:has(.collection-edit--posts) {

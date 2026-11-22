@@ -1,0 +1,72 @@
+:root {
+  --musing-reading-width: 600px;
+  --musing-narrow-prose-size: 18px;
+  --musing-reading-font: var(--font-ibm-plex-sans, "IBM Plex Sans"), sans-serif;
+}
+
+.article-layout,
+.collection-edit--posts .document-fields__fields {
+  container-type: inline-size;
+}
+
+.article-header,
+.article-prose {
+  width: 100%;
+  max-width: var(--musing-reading-width);
+}
+
+.article-header h1,
+.collection-edit--posts .musing-title input {
+  font-family: var(--musing-reading-font);
+  font-size: var(--musing-title-size, 1.75em);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.article-prose,
+.collection-edit--posts .musing-content .editor-container {
+  font-family: var(--musing-reading-font);
+  font-size: var(--musing-prose-size, medium);
+  font-synthesis: none;
+  letter-spacing: -0.018em;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+:is(.article-prose, .collection-edit--posts .musing-content) :is(h2, h3, h4) {
+  margin-top: 2.8em;
+  margin-bottom: 0.7em;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 520;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+:is(.article-prose, .collection-edit--posts .musing-content) h2 {
+  font-size: 1.35em;
+}
+
+:is(.article-prose, .collection-edit--posts .musing-content) h3 {
+  font-size: 1.15em;
+}
+
+@container (width < 600px) {
+  .article-header h1,
+  .collection-edit--posts .musing-title input {
+    --musing-title-size: 1.875em;
+  }
+
+  .article-prose,
+  .collection-edit--posts .musing-content .editor-container {
+    --musing-prose-size: max(1rem, var(--musing-narrow-prose-size));
+  }
+}
+
+@media (width <= 800px) {
+  :root {
+    --musing-title-size: 1.875em;
+    --musing-prose-size: max(1rem, var(--musing-narrow-prose-size));
+  }
+}

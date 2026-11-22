@@ -1,11 +1,12 @@
 import "~/styles/globals.css";
+import "~/styles/musing-type.css";
 
 import { type Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 
 import { SITE_ORIGIN } from "~/seo";
 import { SITE_DESCRIPTION, SITE_ICON_URL, SITE_NAME } from "~/site-constants";
+import { portfolioFont } from "~/styles/portfolio-font";
 
 export const metadata: Metadata = {
   metadataBase: SITE_ORIGIN,
@@ -21,18 +22,11 @@ export const metadata: Metadata = {
   },
 };
 
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-ibm-plex-sans",
-  weight: "variable",
-});
-
 export default function FrontendLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={ibmPlexSans.variable}>
+    <html lang="en" className={portfolioFont.variable}>
       <body>
         {children}
         <Analytics />
