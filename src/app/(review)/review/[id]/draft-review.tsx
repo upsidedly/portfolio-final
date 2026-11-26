@@ -12,6 +12,11 @@ import type {
 
 import { captureSelection, reviewRanges } from "./selection";
 
+const syncInterval = 12_000;
+const maxSyncInterval = 96_000;
+const syncTimeout = 10_000;
+const closedLinkErrors = new Set(["published", "revoked", "unavailable"]);
+
 const messages: Record<string, string> = {
   changed: "The draft has changed. Reload to see the latest version.",
   limit: "This draft has reached its comment limit.",
@@ -59,6 +64,7 @@ export function DraftReview({ postId }: { postId: string }) {
   const content = useRef<HTMLDivElement>(null);
   const commentInput = useRef<HTMLTextAreaElement>(null);
   const ranges = useRef(new Map<string, Range>());
+  const liveRevision = draft && !draft.owner ? draft.revision : null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +86,78 @@ export function DraftReview({ postId }: { postId: string }) {
       });
     return () => controller.abort();
   }, [postId, attempt]);
+
+  useEffect(() => {
+    if (!liveRevision || pending) return;
+
+    let timer: number | undefined;
+    let inFlight: AbortController | null = null;
+    let delay = syncInterval;
+
+    function stop() {
+      window.clearTimeout(timer);
+      inFlight?.abort();
+      inFlight = null;
+    }
+
+    function schedule() {
+      if (!document.hidden) timer = window.setTimeout(() => void sync(), delay);
+    }
+
+    async function sync() {
+      if (document.hidden || inFlight) return;
+      const controller = new AbortController();
+      inFlight = controller;
+      const timeout = window.setTimeout(() => controller.abort(), syncTimeout);
+
+      try {
+        const { draft: latest } = await reviewRequest<{
+          draft: ReviewDraft | null;
+        }>(
+          postId,
+          { action: "sync", revision: liveRevision },
+          controller.signal,
+        );
+        if (inFlight !== controller) return;
+        delay = syncInterval;
+
+        if (latest && latest.revision !== liveRevision) {
+          setDraft((current) =>
+            current?.revision === liveRevision ? latest : current,
+          );
+          setError((current) => (current === messages.changed ? "" : current));
+        }
+      } catch (failure) {
+        if (inFlight !== controller) return;
+        const code = failure instanceof Error ? failure.message : "";
+        if (closedLinkErrors.has(code)) {
+          stop();
+          setDraft(null);
+          setError(messages[code] ?? messages.revoked ?? "");
+          return;
+        }
+        delay = Math.min(delay * 2, maxSyncInterval);
+      } finally {
+        window.clearTimeout(timeout);
+        if (inFlight === controller) {
+          inFlight = null;
+          schedule();
+        }
+      }
+    }
+
+    function checkVisibility() {
+      stop();
+      if (!document.hidden) void sync();
+    }
+
+    schedule();
+    document.addEventListener("visibilitychange", checkVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", checkVisibility);
+    };
+  }, [liveRevision, pending, postId]);
 
   useEffect(() => {
     const readSelection = () => {

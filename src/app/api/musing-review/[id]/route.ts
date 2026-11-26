@@ -15,6 +15,7 @@ const maxRequestBytes = 12_000;
 
 const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("load") }),
+  z.object({ action: z.literal("sync"), revision: z.string().max(64) }),
   z.object({ action: z.literal("share") }),
   z.object({ action: z.literal("revoke") }),
   z.object({
@@ -39,7 +40,11 @@ const actions = z.discriminatedUnion("action", [
   }),
 ]);
 
-type DraftState = { shareId: string | null; status: "draft" | "published" };
+type DraftState = {
+  shareId: string | null;
+  status: "draft" | "published";
+  revision: Date;
+};
 
 function shareToken(postId: number, shareId: string) {
   return createHmac("sha256", env.PAYLOAD_SECRET)
@@ -169,7 +174,12 @@ export async function POST(
   const token = authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
   if (authorization !== null && !token)
     return respond({ error: "revoked" }, 404);
-  if (token && input.action !== "load" && input.action !== "comment") {
+  if (
+    token &&
+    input.action !== "load" &&
+    input.action !== "sync" &&
+    input.action !== "comment"
+  ) {
     return respond({ error: "unavailable" }, 403);
   }
 
@@ -179,10 +189,23 @@ export async function POST(
       isPortfolioOwner(await auth.api.getSession({ headers: request.headers }));
     if (!owner && !token) return respond({ error: "unavailable" }, 404);
 
+    // Match Payload's draft selection while reading only the timestamp on a
+    // sync check. The editor's autosave updates the version, not the base post.
     const [state] = await db.$queryRaw<DraftState[]>`
-      SELECT post._status AS status, review.share_id AS "shareId"
+      SELECT post._status AS status, review.share_id AS "shareId",
+        COALESCE(draft.version_updated_at, post.updated_at) AS revision
       FROM payload.posts post
       LEFT JOIN musing_review.drafts review ON review.post_id = post.id
+      LEFT JOIN LATERAL (
+        SELECT version.version_updated_at
+        FROM payload._posts_v version
+        WHERE ${input.action === "sync"}
+          AND version.parent_id = post.id
+          AND version.version__status = 'draft'
+          AND (version.updated_at > post.updated_at OR version.latest)
+        ORDER BY version.updated_at DESC
+        LIMIT 1
+      ) draft ON true
       WHERE post.id = ${postId}
     `;
     if (!state)
@@ -199,6 +222,13 @@ export async function POST(
       }
       if (state.status === "published")
         return respond({ error: "published" }, 404);
+    }
+
+    if (
+      input.action === "sync" &&
+      state.revision.toISOString() === input.revision
+    ) {
+      return respond({ draft: null });
     }
 
     if (input.action === "revoke") {
@@ -323,7 +353,7 @@ export async function POST(
         canShare && state.shareId ? shareToken(postId, state.shareId) : null,
       comments,
     };
-    return respond(result);
+    return respond(input.action === "sync" ? { draft: result } : result);
   } catch (error) {
     console.error(
       "Musing review request failed",
