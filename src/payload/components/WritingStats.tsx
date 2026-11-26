@@ -2,14 +2,17 @@
 
 import {
   LeaveWithoutSaving,
+  useDocumentInfo,
   useFormFields,
   useFormModified,
 } from "@payloadcms/ui";
+import Link from "next/link";
 import { useMemo } from "react";
 
 import { getWritingStats } from "~/lib/writing";
 
 export default function WritingStats() {
+  const { id } = useDocumentInfo();
   const content = useFormFields(([fields]) => fields.content?.value);
   const modified = useFormModified();
   const { words, minutes } = useMemo(() => getWritingStats(content), [content]);
@@ -17,10 +20,17 @@ export default function WritingStats() {
   return (
     <>
       <LeaveWithoutSaving disablePreventLeave={!modified} />
-      <p className="musing-word-count">
-        {words.toLocaleString("en")} {words === 1 ? "word" : "words"}
-        {minutes ? ` · ${minutes} min read` : ""}
-      </p>
+      <div className="musing-word-count">
+        <span>
+          {words.toLocaleString("en")} {words === 1 ? "word" : "words"}
+          {minutes ? ` · ${minutes} min read` : ""}
+        </span>
+        {id ? (
+          <Link href={`/review/${encodeURIComponent(id)}`} prefetch={false}>
+            Draft review
+          </Link>
+        ) : null}
+      </div>
     </>
   );
 }

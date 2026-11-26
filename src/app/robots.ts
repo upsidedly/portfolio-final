@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     host: SITE_ORIGIN.origin,
     rules: {
       allow: "/",
-      disallow: ["/admin", "/api", "/preview", "/tools"],
+      disallow: ["/admin", "/api", "/preview", "/review", "/tools"],
       userAgent: "*",
     },
     sitemap: new URL("/sitemap.xml", SITE_ORIGIN).toString(),

@@ -1,0 +1,221 @@
+.review-frame {
+  width: min(100% - 32px, 1000px);
+  margin-inline: auto;
+  padding-block: 28px 70px;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 36px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(240px, 1fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.review-layout :is(.article-layout, .article-header, .article-prose) {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.review-layout .article-header h1 {
+  margin-block-start: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-layout .article-prose {
+  margin-block-start: 24px;
+}
+
+.review-prose .payload-richtext > * + * {
+  margin-block-start: 1em;
+}
+
+.review-prose img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.review-prose blockquote {
+  margin-inline-start: 0;
+}
+
+.review-layout aside {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - 48px);
+  min-width: 0;
+  overflow: auto;
+  padding: 2px 2px 8px;
+  font-size: 0.875rem;
+}
+
+.review-layout aside :is(button, summary) {
+  cursor: pointer;
+}
+
+.review-layout aside button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.review-layout :is(a, button, summary, input, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.review-muted,
+.review-share p {
+  color: var(--muted);
+}
+
+.review-comments-heading,
+.review-actions,
+.review-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+
+.review-comments-heading,
+.review-comment-meta {
+  justify-content: space-between;
+}
+
+.review-comments-heading h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.review-share,
+.review-composer {
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 14px;
+  margin-block-end: 14px;
+}
+
+.review-share summary,
+.review-resolved summary {
+  font-weight: 600;
+  padding-block: 4px;
+}
+
+.review-share p,
+.review-share label,
+.review-composer label {
+  margin-block: 10px;
+}
+
+.review-share label,
+.review-composer label {
+  display: grid;
+  gap: 4px;
+}
+
+.review-frame :is(input, textarea) {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: max(16px, 1em);
+}
+
+.review-layout aside button:not(.review-quote) {
+  min-block-size: 32px;
+  padding-inline: 8px;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.review-layout aside :is(.review-add-comment, button[type="submit"]) {
+  border-radius: 5px;
+  background: var(--text);
+  color: var(--canvas);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.review-comments {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+
+.review-comment {
+  border-block-start: 1px solid var(--line);
+  padding-block: 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+.review-comment-meta {
+  color: var(--muted);
+}
+
+.review-quote,
+.review-layout aside blockquote {
+  display: block;
+  width: 100%;
+  border-inline-start: 2px solid #d4ad57;
+  padding: 4px 9px;
+  text-align: start;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.review-quote:is(:hover, [aria-pressed="true"]) {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.review-comment-body {
+  margin-block-start: 6px;
+  white-space: pre-wrap;
+}
+
+.review-error {
+  margin-block: 8px;
+  color: #ffb3a9;
+}
+
+.review-prose::highlight(musing-review-comments) {
+  background-color: #443719;
+  color: #fff3d5;
+}
+
+.review-prose::highlight(musing-review-active) {
+  background-color: #6a4e15;
+  color: #fff8e6;
+}
+
+@media (width <= 760px) {
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-layout aside {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .review-layout aside .review-add-comment {
+    position: fixed;
+    z-index: 2;
+    inset-inline-end: 16px;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    min-block-size: 44px;
+    padding-inline: 16px;
+  }
+}

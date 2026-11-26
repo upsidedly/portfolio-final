@@ -236,6 +236,14 @@
   color: var(--musing-quiet);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+
+  a {
+    display: inline-block;
+    position: relative;
+    margin-inline-start: 12px;
+    pointer-events: auto;
+    text-underline-offset: 3px;
+  }
 }
 
 .musing-settings {
@@ -376,6 +384,12 @@
     :is(input, textarea) {
       font-size: 16px;
     }
+  }
+
+  .musing-word-count a {
+    display: block;
+    width: fit-content;
+    margin: 4px 0 0;
   }
 
   .template-default:has(.collection-edit--posts) {
