@@ -4,6 +4,8 @@ import { RichText } from "@payloadcms/richtext-lexical/react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { MusingReviewShare } from "~/components/musing-review-share";
+import { requestMusingReview } from "~/lib/musing-review-client";
 import type {
   ReviewAnchor,
   ReviewComment,
@@ -30,23 +32,10 @@ async function reviewRequest<T>(
   action: object,
   signal?: AbortSignal,
 ) {
-  const token = window.location.hash.slice(1);
-  const response = await fetch(
-    `/api/musing-review/${encodeURIComponent(postId)}`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify(action),
-      signal,
-      cache: "no-store",
-    },
-  );
-  const data = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(data.error ?? "failed");
-  return data;
+  return requestMusingReview<T>(postId, action, {
+    signal,
+    token: window.location.hash.slice(1),
+  });
 }
 
 export function DraftReview({ postId }: { postId: string }) {
@@ -58,7 +47,6 @@ export function DraftReview({ postId }: { postId: string }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [missing, setMissing] = useState(new Set<string>());
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const content = useRef<HTMLDivElement>(null);
@@ -213,7 +201,6 @@ export function DraftReview({ postId }: { postId: string }) {
     if (pending) return;
     setPending(true);
     setError("");
-    setNotice("");
     try {
       update(await reviewRequest<T>(postId, action));
     } catch (failure) {
@@ -274,16 +261,6 @@ export function DraftReview({ postId }: { postId: string }) {
     }
   }
 
-  function changeLink(create: boolean) {
-    void mutate<{ shareToken: string | null }>(
-      { action: create ? "share" : "revoke" },
-      ({ shareToken }) => {
-        setDraft((current) => current && { ...current, shareToken });
-        if (!create) setNotice("Link revoked.");
-      },
-    );
-  }
-
   if (!draft) {
     return (
       <main className="review-frame">
@@ -301,9 +278,6 @@ export function DraftReview({ postId }: { postId: string }) {
     );
   }
 
-  const link = draft.shareToken
-    ? `${window.location.origin}${window.location.pathname}#${draft.shareToken}`
-    : "";
   const open = draft.comments.filter((comment) => !comment.resolved);
   const resolved = draft.comments.filter((comment) => comment.resolved);
 
@@ -402,56 +376,9 @@ export function DraftReview({ postId }: { postId: string }) {
         </article>
         <aside aria-labelledby="review-comments-heading">
           {draft.canShare ? (
-            <details className="review-share">
-              <summary>Share for review</summary>
-              <p>
-                Anyone with this link can read this draft and comment without
-                signing in. It opens the latest saved draft and stops working
-                when you publish or revoke it.
-              </p>
-              {link ? (
-                <>
-                  <label>
-                    Reviewer link
-                    <input
-                      onFocus={(event) => event.currentTarget.select()}
-                      readOnly
-                      value={link}
-                    />
-                  </label>
-                  <div className="review-actions">
-                    <button
-                      onClick={() =>
-                        void navigator.clipboard.writeText(link).then(
-                          () => setNotice("Copied"),
-                          () =>
-                            setNotice("Couldn't copy. Copy the link manually."),
-                        )
-                      }
-                      type="button"
-                    >
-                      Copy link
-                    </button>
-                    <button
-                      disabled={pending}
-                      onClick={() => changeLink(false)}
-                      type="button"
-                    >
-                      Revoke link
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button
-                  disabled={pending}
-                  onClick={() => changeLink(true)}
-                  type="button"
-                >
-                  Create link
-                </button>
-              )}
-              <span role="status">{notice}</span>
-            </details>
+            <div className="review-share">
+              <MusingReviewShare postId={postId} />
+            </div>
           ) : null}
           <div className="review-comments-heading">
             <h2 id="review-comments-heading">Comments</h2>

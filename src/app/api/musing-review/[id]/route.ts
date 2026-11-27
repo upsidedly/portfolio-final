@@ -16,6 +16,7 @@ const maxRequestBytes = 12_000;
 const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("load") }),
   z.object({ action: z.literal("sync"), revision: z.string().max(64) }),
+  z.object({ action: z.literal("sharing") }),
   z.object({ action: z.literal("share") }),
   z.object({ action: z.literal("revoke") }),
   z.object({
@@ -229,6 +230,13 @@ export async function POST(
       state.revision.toISOString() === input.revision
     ) {
       return respond({ draft: null });
+    }
+
+    if (input.action === "sharing") {
+      if (state.status !== "draft") return respond({ error: "published" }, 409);
+      return respond({
+        shareToken: state.shareId ? shareToken(postId, state.shareId) : null,
+      });
     }
 
     if (input.action === "revoke") {

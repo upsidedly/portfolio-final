@@ -71,8 +71,7 @@
   outline-offset: 2px;
 }
 
-.review-muted,
-.review-share p {
+.review-muted {
   color: var(--muted);
 }
 
@@ -102,19 +101,15 @@
   margin-block-end: 14px;
 }
 
-.review-share summary,
 .review-resolved summary {
   font-weight: 600;
   padding-block: 4px;
 }
 
-.review-share p,
-.review-share label,
 .review-composer label {
   margin-block: 10px;
 }
 
-.review-share label,
 .review-composer label {
   display: grid;
   gap: 4px;

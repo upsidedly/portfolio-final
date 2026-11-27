@@ -231,16 +231,19 @@
 .musing-word-count {
   grid-column: 1;
   grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
   align-self: start;
   padding-block: 0.9rem;
+  padding-inline-end: 8rem;
   color: var(--musing-quiet);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 
   a {
     display: inline-block;
-    position: relative;
-    margin-inline-start: 12px;
     pointer-events: auto;
     text-underline-offset: 3px;
   }
@@ -367,6 +370,18 @@
   outline-offset: 2px;
 }
 
+@container (width < 34rem) {
+  .musing-word-count {
+    grid-column: 1 / -1;
+    padding-inline-end: 0;
+    padding-block-end: 0;
+  }
+
+  .musing-settings {
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 45rem) {
   .collection-edit--posts .document-fields__edit {
     padding-inline: 14px;
@@ -384,12 +399,6 @@
     :is(input, textarea) {
       font-size: 16px;
     }
-  }
-
-  .musing-word-count a {
-    display: block;
-    width: fit-content;
-    margin: 4px 0 0;
   }
 
   .template-default:has(.collection-edit--posts) {
