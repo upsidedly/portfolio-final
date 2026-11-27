@@ -253,6 +253,12 @@
   grid-column: 1 / -1;
   grid-row: 1;
   min-width: 0;
+  // Only the controls should capture clicks in the shared toolbar row.
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
 
   &[open] {
     padding-bottom: 0.8rem;
