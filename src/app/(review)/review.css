@@ -71,6 +71,10 @@
   outline-offset: 2px;
 }
 
+.review-composer :is(input, textarea):focus-visible {
+  outline-offset: -2px;
+}
+
 .review-muted {
   color: var(--muted);
 }
