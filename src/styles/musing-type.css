@@ -62,6 +62,24 @@
   .collection-edit--posts .musing-content .editor-container {
     --musing-prose-size: max(1rem, var(--musing-narrow-prose-size));
   }
+
+  .article-shell .article-prose {
+    --musing-prose-size: 1.0625rem;
+    letter-spacing: normal;
+    line-height: 1.65;
+  }
+
+  /* Lexical stores justification as inline text alignment. */
+  .article-shell .article-prose [style*="text-align:justify"] {
+    text-align: start !important;
+  }
+
+  .article-shell
+    .payload-richtext
+    > p:not(:has(> br:only-child))
+    + p:not(:has(> br:only-child)) {
+    margin-block-start: 1em;
+  }
 }
 
 @media (width <= 800px) {

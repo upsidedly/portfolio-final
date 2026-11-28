@@ -1196,6 +1196,36 @@ a:hover {
     margin-left: 0;
   }
 
+  .article-shell {
+    width: min(calc(100% - 40px), var(--page));
+  }
+
+  .article-shell .site-header {
+    margin-block-end: 32px;
+  }
+
+  .article-shell .article-header h1 {
+    margin-block-start: 12px;
+  }
+
+  .article-shell .article-header > p {
+    margin-block-start: 12px;
+    text-wrap: balance;
+  }
+
+  .article-shell .article-meta {
+    gap: 4px 12px;
+    margin-block-start: 16px;
+  }
+
+  .article-shell :is(.article-figure, .article-prose) {
+    margin-block-start: 32px;
+  }
+
+  .article-shell .article-figure {
+    margin-block-end: 32px;
+  }
+
   .article-prose blockquote {
     margin-left: 0;
   }
