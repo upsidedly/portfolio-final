@@ -7,12 +7,14 @@ import { PortfolioFooter } from "~/app/_components/portfolio-footer";
 import { PortfolioHeader } from "~/app/_components/portfolio-shell";
 import { createPageMetadata } from "~/seo";
 
+export const dynamic = "force-dynamic";
+
 const MUSINGS_DESCRIPTION =
   "Observations, thoughts, essays, and notes on any topic that I think might be of interest";
 
 export const metadata: Metadata = createPageMetadata({
   description: MUSINGS_DESCRIPTION,
-  path: "/blog",
+  path: "/musings",
   title: "Musings | Matthew Williams",
 });
 
@@ -26,13 +28,21 @@ function formatDate(value?: null | string) {
   }).format(new Date(value));
 }
 
-export default async function BlogIndexPage() {
+export default async function MusingsPage() {
   const payload = await getPayload({ config });
   const [settings, posts] = await Promise.all([
-    payload.findGlobal({ slug: "site-settings" }),
+    payload.findGlobal({ slug: "site-settings", select: { name: true } }),
     payload.find({
       collection: "posts",
+      depth: 0,
       limit: 50,
+      pagination: false,
+      select: {
+        excerpt: true,
+        publishedAt: true,
+        slug: true,
+        title: true,
+      },
       sort: "-publishedAt",
       where: { _status: { equals: "published" } },
     }),
@@ -53,7 +63,7 @@ export default async function BlogIndexPage() {
       >
         {posts.docs.length ? (
           posts.docs.map((post) => (
-            <Link href={`/blog/${post.slug}`} key={post.id}>
+            <Link href={`/musings/${post.slug}`} key={post.id}>
               <time dateTime={post.publishedAt ?? undefined}>
                 {formatDate(post.publishedAt)}
               </time>

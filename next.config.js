@@ -7,6 +7,15 @@ import { withPayload } from "@payloadcms/next/withPayload";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  async redirects() {
+    return [
+      {
+        source: "/blog/:path*",
+        destination: "/musings/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

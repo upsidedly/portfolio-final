@@ -20,7 +20,7 @@ export function PortfolioHeader({
         />
       </Link>
       <nav aria-label="Primary navigation" className="site-nav">
-        <Link href="/blog">Musings</Link>
+        <Link href="/musings">Musings</Link>
         <Link href="/contact">Contact</Link>
       </nav>
     </header>

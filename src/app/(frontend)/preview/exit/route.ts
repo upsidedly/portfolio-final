@@ -8,6 +8,6 @@ export async function GET(request: NextRequest) {
   draft.disable();
 
   return NextResponse.redirect(
-    new URL(slug ? `/blog/${encodeURIComponent(slug)}` : "/", request.url),
+    new URL(slug ? `/musings/${encodeURIComponent(slug)}` : "/", request.url),
   );
 }

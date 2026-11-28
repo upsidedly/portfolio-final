@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       changeFrequency: "weekly",
       priority: 0.7,
-      url: new URL("/blog", SITE_ORIGIN).toString(),
+      url: new URL("/musings", SITE_ORIGIN).toString(),
     },
     {
       changeFrequency: "monthly",
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               changeFrequency: "monthly" as const,
               lastModified: post.updatedAt,
               priority: 0.8,
-              url: new URL(`/blog/${post.slug}`, SITE_ORIGIN).toString(),
+              url: new URL(`/musings/${post.slug}`, SITE_ORIGIN).toString(),
             },
           ]
         : [],

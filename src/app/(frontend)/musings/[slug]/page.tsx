@@ -15,7 +15,7 @@ import { getWritingStats } from "~/lib/writing";
 import { createPageMetadata, SITE_ORIGIN } from "~/seo";
 import { getSession } from "~/server/better-auth/server";
 
-type BlogPostPageProps = {
+type MusingPageProps = {
   params: Promise<{ slug: string }>;
 };
 
@@ -59,7 +59,7 @@ async function getPreviewPostBySlug(slug: string) {
 
 export async function generateMetadata({
   params,
-}: BlogPostPageProps): Promise<Metadata> {
+}: MusingPageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPublishedPostBySlug(slug);
 
@@ -78,20 +78,20 @@ export async function generateMetadata({
     image: {
       alt: `${post.title} — Matthew Williams`,
       url: new URL(
-        `/blog/${slug}/opengraph-image?v=${encodeURIComponent(post.updatedAt)}`,
+        `/musings/${slug}/opengraph-image?v=${encodeURIComponent(post.updatedAt)}`,
         SITE_ORIGIN,
       ).href,
       width: 1200,
       height: 630,
     },
-    path: `/blog/${post.slug}`,
+    path: `/musings/${post.slug}`,
     publishedTime: post.publishedAt,
     title: post.title,
     type: "article",
   });
 }
 
-export default async function BlogPostPage({ params }: BlogPostPageProps) {
+export default async function MusingPage({ params }: MusingPageProps) {
   const { slug } = await params;
   const { isEnabled: isDraftMode } = await draftMode();
   const session = isDraftMode ? await getSession() : null;
@@ -111,7 +111,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       : null;
 
   const { minutes } = getWritingStats(post.content);
-  const articleURL = new URL(`/blog/${post.slug}`, SITE_ORIGIN).href;
+  const articleURL = new URL(`/musings/${post.slug}`, SITE_ORIGIN).href;
 
   return (
     <main className="site-frame article-shell" id="top">
@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <PortfolioHeader name={settings.name} />
       <article className="article-layout">
         <header className="article-header">
-          <Link href="/blog">Musings</Link>
+          <Link href="/musings">Musings</Link>
           <h1>{post.title}</h1>
           <p>{post.excerpt}</p>
           <div className="article-meta">
@@ -154,11 +154,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           )}
         </div>
         <nav className="article-footer" aria-label="Musing actions">
-          <Link href="/blog">All musings</Link>
+          <Link href="/musings">All musings</Link>
           {!canPreview ? (
             <ShareMusing title={post.title} url={articleURL} />
           ) : null}
-          <a href="#top">Back to top</a>
         </nav>
       </article>
       <PortfolioFooter name={settings.name} />

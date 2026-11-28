@@ -41,6 +41,6 @@ export async function GET(request: NextRequest) {
   draft.enable();
 
   return NextResponse.redirect(
-    new URL(`/blog/${encodeURIComponent(slug)}`, request.url),
+    new URL(`/musings/${encodeURIComponent(slug)}`, request.url),
   );
 }

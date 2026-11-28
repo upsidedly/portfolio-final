@@ -710,10 +710,6 @@ a:hover {
   font-size: 0.85rem;
 }
 
-.article-footer > a:last-child {
-  margin-left: auto;
-}
-
 .musing-share {
   display: flex;
   flex-wrap: wrap;
